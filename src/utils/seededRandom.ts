@@ -1,0 +1,5 @@
+/** Deterministic 0–1 value from an integer seed (SSR-safe, stable across renders). */
+export function seededRandom(seed: number): number {
+  const x = Math.sin(seed * 12.9898 + seed * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
