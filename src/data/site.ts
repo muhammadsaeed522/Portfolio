@@ -28,6 +28,12 @@ export const siteConfig = {
     instagram: "https://www.instagram.com/_seeedooo_",
     linkedin: "https://www.linkedin.com/in/muhammad-saeed-86620829b",
   },
+  /** Replace public/resume/Muhammad-Saeed-Resume.pdf with your real CV */
+  resume: {
+    path: "/resume/Muhammad-Saeed-Resume.pdf",
+    downloadFileName: "Muhammad-Saeed-Resume.pdf",
+    label: "Download resume",
+  },
 };
 
 export const aboutContent = {
@@ -42,7 +48,7 @@ export const aboutContent = {
     "3D & motion UI (when it adds value)",
   ],
   stats: [
-    { label: "Projects shipped", value: "9+" },
+    { label: "Projects shipped", value: "7+" },
     { label: "Core stack", value: "14+" },
     { label: "Industry experience", value: "1 yr" },
     { label: "Based in", value: "Lahore" },

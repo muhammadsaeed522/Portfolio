@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { footerContent, siteConfig } from "@/data/site";
+import { ResumeButton } from "@/components/ui/ResumeButton";
 import { blurIn } from "@/lib/motion";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 
@@ -42,13 +43,21 @@ export function Footer() {
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--text-muted)]">
               {footerContent.tagline}
             </p>
-            <motion.a
-              href="#contact"
-              className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[var(--accent)]"
-              whileHover={{ x: 4 }}
-            >
-              Say hello →
-            </motion.a>
+            <motion.div className="mt-4 flex flex-wrap items-center gap-4">
+              <motion.a
+                href="#contact"
+                className="inline-flex items-center gap-2 text-sm font-medium text-[var(--accent)]"
+                whileHover={{ x: 4 }}
+              >
+                Say hello →
+              </motion.a>
+              <ResumeButton
+                variant="ghost"
+                className="px-0 py-0 text-sm font-medium shadow-none hover:shadow-none"
+                label="Resume ↓"
+                showIcon={false}
+              />
+            </motion.div>
           </div>
 
           <div className="flex flex-col items-center gap-3 md:items-end">
@@ -91,6 +100,14 @@ export function Footer() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
         >
+          <motion.a
+            href={siteConfig.resume.path}
+            download={siteConfig.resume.downloadFileName}
+            className="transition-colors hover:text-[var(--accent)]"
+            whileHover={{ y: -2 }}
+          >
+            Download resume
+          </motion.a>
           <motion.a
             href="#contact"
             className="transition-colors hover:text-[var(--accent)]"

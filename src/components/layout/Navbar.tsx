@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/utils/cn";
 import { siteConfig } from "@/data/site";
+import { ResumeButton } from "@/components/ui/ResumeButton";
 
 const links = [
   { href: "#about", label: "About" },
@@ -60,17 +61,26 @@ export function Navbar() {
           ))}
         </nav>
 
-        <motion.a
-          href="#contact"
+        <motion.div
+          className="hidden items-center gap-3 md:flex"
           initial={{ opacity: 0, scale: 0.88 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.45 }}
-          whileHover={{ scale: 1.06, y: -2 }}
-          whileTap={{ scale: 0.96 }}
-          className="btn-shimmer hidden rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--bg)] shadow-lg shadow-teal-500/30 md:inline-flex"
         >
-          Let&apos;s talk
-        </motion.a>
+          <ResumeButton
+            variant="ghost"
+            className="px-4 py-2.5 text-sm"
+            label="Resume"
+          />
+          <motion.a
+            href="#contact"
+            whileHover={{ scale: 1.06, y: -2 }}
+            whileTap={{ scale: 0.96 }}
+            className="btn-shimmer inline-flex rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--bg)] shadow-lg shadow-teal-500/30"
+          >
+            Let&apos;s talk
+          </motion.a>
+        </motion.div>
 
         <button
           type="button"
@@ -101,6 +111,14 @@ export function Navbar() {
               {link.label}
             </a>
           ))}
+          <a
+            href={siteConfig.resume.path}
+            download={siteConfig.resume.downloadFileName}
+            onClick={() => setOpen(false)}
+            className="mt-2 block rounded-full border border-[var(--border)] bg-[var(--bg-card)] py-3 text-center text-sm font-semibold text-[var(--text)]"
+          >
+            Download resume
+          </a>
           <a
             href="#contact"
             onClick={() => setOpen(false)}

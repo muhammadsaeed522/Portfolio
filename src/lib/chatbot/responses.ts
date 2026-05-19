@@ -54,7 +54,7 @@ export function respond(
       return `📍 Location: ${kb.contact.location}\n\n${kb.profile.name} is based in Lahore, Pakistan and open to remote or on-site opportunities.`;
 
     case "contact":
-      return `Contact ${kb.profile.name}:\n\n📧 ${kb.contact.email}\n📱 ${kb.contact.phone}\n📍 ${kb.contact.location}\n\nUse the Contact section on this site or the "Let's talk" button in the navbar.`;
+      return `Contact ${kb.profile.name}:\n\n📧 ${kb.contact.email}\n📱 ${kb.contact.phone}\n📍 ${kb.contact.location}\n\nUse the Contact section on this site, the "Let's talk" button in the navbar, or download the resume from the hero / navbar.`;
 
     case "hire":
       return `${kb.profile.firstName} is open to internships, freelance work, and full-time roles.\n\n📧 ${kb.contact.email}\n📱 ${kb.contact.phone}\n📍 ${kb.contact.location}`;

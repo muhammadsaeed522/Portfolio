@@ -1,26 +1,22 @@
 import { NextResponse } from "next/server";
-import { generateAiReply, hasAiProvider, type ChatTurn } from "@/lib/chatbot/ai";
+import { generateAiReply, hasAiProvider, isPortfolioRelatedMessage } from "@/lib/chatbot/ai";
 import { getBotReply } from "@/lib/chatbot/engine";
 import { matchQuery } from "@/lib/chatbot/matcher";
 import { knowledge } from "@/lib/chatbot/knowledge";
-import { formatSkillsReply, respond } from "@/lib/chatbot/responses";
-import type { IntentId } from "@/lib/chatbot/intents";
+import {
+  formatSkillsReply,
+  getOffTopicMessage,
+  OFF_TOPIC,
+  respond,
+} from "@/lib/chatbot/responses";
 
 export const runtime = "nodejs";
 
-/** Structured topics — return exact portfolio data, skip AI rewording */
-const EXACT_REPLY_INTENTS: IntentId[] = [
-  "skills",
-  "location",
-  "contact",
-  "experience",
-  "education",
-  "major_project",
-];
+const LOCAL_CONFIDENCE = 0.22;
 
 type ChatRequest = {
   message?: string;
-  history?: ChatTurn[];
+  history?: { role: "user" | "assistant"; content: string }[];
 };
 
 export async function POST(req: Request) {
@@ -37,33 +33,54 @@ export async function POST(req: Request) {
           (m) =>
             m &&
             (m.role === "user" || m.role === "assistant") &&
-            typeof m.content === "string"
+            typeof m.content === "string",
         )
       : [];
 
     const { intent, confidence, project } = matchQuery(message);
-    const localAnswer =
-      confidence >= 0.22 ? respond(intent, knowledge, project) : null;
 
-    if (
-      EXACT_REPLY_INTENTS.includes(intent) &&
-      confidence >= 0.35 &&
-      localAnswer
-    ) {
+    // Strong portfolio match → exact data from site (never send to AI)
+    if (confidence >= LOCAL_CONFIDENCE) {
+      const localAnswer = respond(intent, knowledge, project);
+      if (localAnswer) {
+        return NextResponse.json({
+          reply:
+            intent === "skills" ? formatSkillsReply(knowledge) : localAnswer,
+          source: "local",
+          intent,
+        });
+      }
+    }
+
+    // Engine fallback (same matcher, single path)
+    const localReply = getBotReply(message);
+    if (localReply !== OFF_TOPIC) {
       return NextResponse.json({
-        reply: intent === "skills" ? formatSkillsReply(knowledge) : localAnswer,
+        reply: localReply,
         source: "local",
         intent,
       });
     }
 
-    const contextHint =
-      localAnswer ??
-      (confidence >= 0.15 ? `Detected topic: ${intent}` : undefined);
+    // Clearly off-topic → never use AI
+    if (confidence === 0 && !isPortfolioRelatedMessage(message)) {
+      return NextResponse.json({
+        reply: getOffTopicMessage(),
+        source: "local",
+        intent,
+      });
+    }
 
-    if (hasAiProvider()) {
+    // Ambiguous but portfolio-related — optional AI with strict grounding
+    if (hasAiProvider() && isPortfolioRelatedMessage(message)) {
       try {
-        const reply = await generateAiReply(message, history, contextHint ?? undefined);
+        const contextHint =
+          confidence >= 0.15
+            ? respond(intent, knowledge, project) ??
+              `Topic: ${intent}. Use only portfolio data.`
+            : undefined;
+
+        const reply = await generateAiReply(message, history, contextHint);
         return NextResponse.json({
           reply,
           source: "ai",
@@ -71,18 +88,11 @@ export async function POST(req: Request) {
         });
       } catch (aiError) {
         console.error("[chat] AI failed, using local fallback:", aiError);
-        const fallback = getBotReply(message);
-        return NextResponse.json({
-          reply: fallback,
-          source: "local",
-          intent,
-          warning: "AI unavailable, answered from portfolio data.",
-        });
       }
     }
 
     return NextResponse.json({
-      reply: getBotReply(message),
+      reply: getOffTopicMessage(),
       source: "local",
       intent,
     });
@@ -90,7 +100,7 @@ export async function POST(req: Request) {
     console.error("[chat] route error:", error);
     return NextResponse.json(
       { error: "Failed to process message" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -98,6 +108,12 @@ export async function POST(req: Request) {
 export async function GET() {
   return NextResponse.json({
     aiEnabled: hasAiProvider(),
-    provider: process.env.CHATBOT_PROVIDER ?? (process.env.OPENAI_API_KEY ? "openai" : process.env.GEMINI_API_KEY ? "gemini" : "none"),
+    provider:
+      process.env.CHATBOT_PROVIDER ??
+      (process.env.OPENAI_API_KEY
+        ? "openai"
+        : process.env.GEMINI_API_KEY
+          ? "gemini"
+          : "none"),
   });
 }

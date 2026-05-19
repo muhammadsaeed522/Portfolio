@@ -1,0 +1,6 @@
+Replace Muhammad-Saeed-Resume.pdf in this folder with your real CV.
+
+Keep the same filename, or update src/data/site.ts → resume.path and resume.downloadFileName.
+
+The site download buttons point to:
+  /resume/Muhammad-Saeed-Resume.pdf

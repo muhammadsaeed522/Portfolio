@@ -4,9 +4,10 @@ import { motion } from "framer-motion";
 import { AnimatedHeading } from "@/components/ui/AnimatedHeading";
 import { CountUp } from "@/components/animations/CountUp";
 import { aboutContent } from "@/data/site";
+import { ResumeButton } from "@/components/ui/ResumeButton";
 import { blurIn, fadeUp, staggerContainer } from "@/lib/motion";
 
-export function About() {
+export function   About() {
   return (
     <section id="about" className="section-pad relative overflow-hidden py-20 md:py-28">
       <div
@@ -46,6 +47,9 @@ export function About() {
             <motion.p variants={fadeUp} className="text-lg leading-relaxed text-[var(--text-muted)]">
               {aboutContent.intro}
             </motion.p>
+            <motion.div variants={fadeUp}>
+              <ResumeButton variant="secondary" className="mt-2" />
+            </motion.div>
             <motion.ul variants={staggerContainer} className="grid gap-3 sm:grid-cols-2">
               {aboutContent.highlights.map((item, i) => (
                 <motion.li

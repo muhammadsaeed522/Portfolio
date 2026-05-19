@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
+import { ResumeButton } from "@/components/ui/ResumeButton";
 import { AnimatedBackground } from "@/components/effects/AnimatedBackground";
 import { SkillsMarquee } from "@/components/effects/SkillsMarquee";
 import { siteConfig } from "@/data/site";
@@ -77,6 +78,7 @@ export function Hero() {
 
             <motion.div variants={fadeUp} className="mt-10 flex flex-wrap gap-4">
               <Button href="#projects">View my work</Button>
+              <ResumeButton />
               <Button href="#contact" variant="secondary">
                 Get in touch
               </Button>
