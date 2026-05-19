@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { getTypingDelay } from "@/lib/chatbot/engine";
-import { checkChatStatus, fetchChatReply, type ChatTurn } from "@/lib/chatbot/client";
+import { fetchChatReply, type ChatTurn } from "@/lib/chatbot/client";
 import { BotCharacter } from "./BotCharacter";
 import { ChatLauncher } from "./ChatLauncher";
 import { ChatMessage } from "./ChatMessage";
@@ -42,16 +42,11 @@ export function PortfolioChatbot() {
   const [messages, setMessages] = useState<Message[]>([WELCOME]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
-  const [aiEnabled, setAiEnabled] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const busyRef = useRef(false);
-
-  useEffect(() => {
-    checkChatStatus().then(({ aiEnabled: enabled }) => setAiEnabled(enabled));
-  }, []);
 
   const scrollToBottom = useCallback((smooth = true) => {
     requestAnimationFrame(() => {
@@ -104,10 +99,8 @@ export function PortfolioChatbot() {
       });
 
       try {
-        const { reply, source } = await fetchChatReply(trimmed, historyForApi);
+        const { reply } = await fetchChatReply(trimmed, historyForApi);
         await new Promise((r) => setTimeout(r, getTypingDelay(reply)));
-
-        if (source === "ai") setAiEnabled(true);
 
         setMessages((prev) => [
           ...prev,
@@ -125,7 +118,7 @@ export function PortfolioChatbot() {
           {
             id: `bot-err-${Date.now()}`,
             role: "bot",
-            text: "Sorry, I couldn't reach the assistant. Check your connection or add an API key in .env.local, then restart the dev server.",
+            text: "Sorry, I couldn't reach the assistant right now. Please check your connection and try again.",
           },
         ]);
       } finally {
@@ -140,13 +133,6 @@ export function PortfolioChatbot() {
     e.preventDefault();
     sendMessage(input);
   };
-
-  const statusLabel =
-    aiEnabled === null
-      ? "Connecting…"
-      : aiEnabled
-        ? "AI powered · portfolio data only"
-        : "Offline mode · add API key in .env.local";
 
   return (
     <>
@@ -186,12 +172,8 @@ export function PortfolioChatbot() {
                 <motion.div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-[var(--text)]">Portfolio Assistant</p>
                   <p className="flex items-center gap-1.5 text-[11px] text-[var(--accent)]">
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                        aiEnabled ? "animate-pulse bg-emerald-400" : "bg-amber-400"
-                      }`}
-                    />
-                    {statusLabel}
+                    <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-emerald-400" />
+                    Answers from portfolio data
                   </p>
                 </motion.div>
                 <button

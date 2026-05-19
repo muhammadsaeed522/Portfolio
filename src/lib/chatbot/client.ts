@@ -6,12 +6,11 @@ export type ChatApiResponse = {
   reply: string;
   source?: "ai" | "local";
   intent?: string;
-  warning?: string;
 };
 
 export async function fetchChatReply(
   message: string,
-  history: ChatTurn[] = []
+  history: ChatTurn[] = [],
 ): Promise<ChatApiResponse> {
   try {
     const res = await fetch("/api/chat", {
@@ -23,7 +22,7 @@ export async function fetchChatReply(
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(
-        (err as { error?: string }).error ?? `Chat API error (${res.status})`
+        (err as { error?: string }).error ?? `Chat API error (${res.status})`,
       );
     }
 
@@ -32,17 +31,6 @@ export async function fetchChatReply(
     return {
       reply: getBotReply(message),
       source: "local",
-      warning: "Using offline answers — add an API key for smarter replies.",
     };
-  }
-}
-
-export async function checkChatStatus(): Promise<{ aiEnabled: boolean }> {
-  try {
-    const res = await fetch("/api/chat", { method: "GET" });
-    if (!res.ok) return { aiEnabled: false };
-    return (await res.json()) as { aiEnabled: boolean };
-  } catch {
-    return { aiEnabled: false };
   }
 }

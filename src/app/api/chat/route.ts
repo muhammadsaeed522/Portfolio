@@ -106,14 +106,5 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-  return NextResponse.json({
-    aiEnabled: hasAiProvider(),
-    provider:
-      process.env.CHATBOT_PROVIDER ??
-      (process.env.OPENAI_API_KEY
-        ? "openai"
-        : process.env.GEMINI_API_KEY
-          ? "gemini"
-          : "none"),
-  });
+  return NextResponse.json({ ok: true });
 }
