@@ -72,7 +72,7 @@ src/
 ## Author
 
 **Muhammad Saeed**  
-Electrical Engineer · Full Stack Developer · IoT Engineer
+Electrical Engineer · Front-end Developer · IoT Engineer
 
 - Email: saeedjahangir522@gmail.com
 - Phone: +92 302 1875681

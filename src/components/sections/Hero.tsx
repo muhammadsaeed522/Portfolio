@@ -9,7 +9,7 @@ import { SkillsMarquee } from "@/components/effects/SkillsMarquee";
 import { siteConfig } from "@/data/site";
 import { blurIn, fadeUp, staggerContainer, slideInRight } from "@/lib/motion";
 
-const roles = ["Electrical Engineer", "Full Stack Developer", "IoT Engineer"];
+const roles = ["Electrical Engineer", "Front-end Developer", "IoT Engineer"];
 
 export function Hero() {
   return (
